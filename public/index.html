@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MailMind | Inbox Intelligence</title>
+    <!-- Use Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons (lightweight icon set) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="ph-fill ph-brain"></i>
+                    <span>MailMind</span>
+                </div>
+                <p class="tagline">Understand your inbox.<br>Prioritize what matters.</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-filter="all">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </button>
+                <button class="nav-item" data-filter="all">
+                    <i class="ph ph-envelope-simple"></i> All Emails
+                </button>
+                <button class="nav-item" data-filter="important">
+                    <i class="ph ph-star"></i> Important
+                </button>
+                <button class="nav-item" data-filter="needs-review">
+                    <i class="ph ph-clock"></i> Needs Review
+                </button>
+                <button class="nav-item" data-filter="security">
+                    <i class="ph ph-shield-warning"></i> Security
+                </button>
+                <button class="nav-item" data-filter="spam">
+                    <i class="ph ph-trash"></i> Spam
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="ai-status">
+                    <div class="status-indicator online"></div>
+                    <span>System Online</span>
+                </div>
+                <p class="powered-by">AI Analysis<br>Powered by OpenRouter</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Mobile Header Trigger -->
+            <div class="mobile-header">
+                <div class="logo">
+                    <i class="ph-fill ph-brain"></i>
+                    <span>MailMind</span>
+                </div>
+                <button class="menu-toggle"><i class="ph ph-list"></i></button>
+            </div>
+
+            <!-- Header -->
+            <header class="header">
+                <div class="header-titles">
+                    <h1>Inbox Intelligence</h1>
+                    <p>Let AI find what deserves your attention.</p>
+                </div>
+                <div class="header-actions">
+                    <button id="refresh-btn" class="btn btn-secondary">
+                        <i class="ph ph-arrows-clockwise"></i> Refresh
+                    </button>
+                    <button id="analyze-btn" class="btn btn-primary">
+                        <i class="ph ph-magic-wand"></i> Analyze New Emails
+                    </button>
+                </div>
+            </header>
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="ph ph-envelope-simple"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Emails</span>
+                        <h3 class="stat-value" id="stat-total">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon important"><i class="ph ph-star"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">High Priority</span>
+                        <h3 class="stat-value" id="stat-priority">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon review"><i class="ph ph-clock"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Needs Review</span>
+                        <h3 class="stat-value" id="stat-review">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon danger"><i class="ph ph-shield-warning"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Security Alerts</span>
+                        <h3 class="stat-value" id="stat-security">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Controls (Search, Filter, Sort) -->
+            <section class="controls">
+                <div class="search-bar">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="search-input" placeholder="Search sender, subject, summary...">
+                </div>
+                <div class="sort-dropdown">
+                    <select id="sort-select">
+                        <option value="priority-desc">Highest Priority</option>
+                        <option value="priority-asc">Lowest Priority</option>
+                        <option value="date-desc">Newest</option>
+                        <option value="date-asc">Oldest</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Email List container -->
+            <section class="email-container" id="email-list">
+                <!-- Injected via JS -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Email Detail Modal -->
+    <div class="modal-overlay" id="email-modal">
+        <div class="modal-content">
+            <button class="modal-close"><i class="ph ph-x"></i></button>
+            <div class="modal-header">
+                <h2>AI Analysis</h2>
+                <div class="modal-meta">
+                    <span id="modal-date">August 27, 2026</span>
+                </div>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-section modal-sender">
+                    <span class="label">From</span>
+                    <strong id="modal-from">john@company.com</strong>
+                </div>
+                <div class="modal-section modal-subject">
+                    <span class="label">Subject</span>
+                    <strong id="modal-subject">Project Deadline Changed</strong>
+                </div>
+
+                <div class="modal-metrics">
+                    <div class="metric">
+                        <span class="label">Priority</span>
+                        <div class="metric-val" id="modal-priority-score">96 / 100</div>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Category</span>
+                        <div class="metric-val" id="modal-category">Work</div>
+                    </div>
+                    <div class="metric">
+                        <span class="label">Threat Level</span>
+                        <div class="metric-val" id="modal-threat">Safe</div>
+                    </div>
+                </div>
+
+                <div class="modal-section modal-action-rec">
+                    <span class="label">Recommended Action</span>
+                    <div class="action-badge" id="modal-action">READ NOW</div>
+                </div>
+
+                <div class="modal-section">
+                    <span class="label">AI Summary</span>
+                    <p class="summary-text" id="modal-summary">The project deadline has been moved to Friday.</p>
+                </div>
+
+                <div class="modal-section">
+                    <span class="label">Email Snippet</span>
+                    <p class="snippet-text" id="modal-snippet">Hi team, the project deadline has been...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyze Progress Overlay -->
+    <div class="analyze-overlay" id="analyze-overlay">
+        <div class="analyze-card">
+            <div class="spinner"></div>
+            <h2>AI is analyzing your inbox...</h2>
+            <ul class="analyze-steps">
+                <li class="active">Reading unread emails</li>
+                <li>Evaluating importance</li>
+                <li>Checking security risks</li>
+                <li>Generating summaries</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
