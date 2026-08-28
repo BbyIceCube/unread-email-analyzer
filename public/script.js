@@ -9,13 +9,13 @@ document.addEventListener('DOMContentLoaded', () => {
         navItems: document.querySelectorAll('.nav-item'),
         mobileMenuToggle: document.querySelector('.menu-toggle'),
         sidebar: document.querySelector('.sidebar'),
-        
+
         // Stats
         statTotal: document.getElementById('stat-total'),
         statPriority: document.getElementById('stat-priority'),
         statReview: document.getElementById('stat-review'),
         statSecurity: document.getElementById('stat-security'),
-        
+
         // Modal
         modal: document.getElementById('email-modal'),
         modalClose: document.querySelector('.modal-close'),
@@ -32,25 +32,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Configuration - Note: API_BASE_URL should point to the Express backend.
     // When running locally, it's the current host.
-    const API_BASE_URL = window.location.origin; 
-    
+    const API_BASE_URL = 'https://unread-email-analyzer.onrender.com';
+
     // In production, N8N_WEBHOOK_URL should ideally be an environment variable.
     // For this MVP, we fetch it via a config endpoint or hardcode for now. 
     // Since we can't expose env to client directly without a template engine or endpoint,
     // we will create a quick config fetch from the backend, or just hardcode as a fallback.
     // The prompt says "Use an environment variable for the frontend origin if appropriate" and "The actual values should be configurable."
     // Let's assume we can fetch it or we just use a placeholder that the user will update.
-    let N8N_WEBHOOK_URL = 'https://waiyanhein.app.n8n.cloud/webhook-test/analyze-emails'; // Fallback
+    let N8N_WEBHOOK_URL = 'https://waiyanhein.app.n8n.cloud/webhook/analyze-emails'; // Fallback
 
     // Initialize
     init();
 
     async function init() {
         setupEventListeners();
-        
+
         // Initially show loading state
         renderLoadingState();
-        
+
         // Fetch emails
         await fetchEmails();
 
@@ -66,12 +66,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const btn = e.currentTarget;
                 btn.classList.add('active');
                 currentFilter = btn.dataset.filter;
-                
+
                 // Close sidebar on mobile after clicking
                 if (window.innerWidth <= 768) {
                     elements.sidebar.classList.remove('open');
                 }
-                
+
                 updateView();
             });
         });
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderLoadingState();
             fetchEmails();
         });
-        
+
         elements.analyzeBtn.addEventListener('click', handleAnalyzeEmails);
 
         // Modal Close
@@ -122,48 +122,80 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function handleAnalyzeEmails() {
-        // Show analyze overlay
+
         elements.analyzeOverlay.classList.add('active');
-        
-        // Simulate steps for UI (since webhook is a single call)
+
         let step = 0;
+
         const stepInterval = setInterval(() => {
+
             if (step < elements.analyzeSteps.length) {
-                elements.analyzeSteps.forEach(el => el.classList.remove('active'));
-                
-                for(let i=0; i<step; i++) {
+
+                elements.analyzeSteps.forEach(el => {
+                    el.classList.remove('active');
+                });
+
+                for (let i = 0; i < step; i++) {
                     elements.analyzeSteps[i].classList.add('done');
                 }
-                
+
                 elements.analyzeSteps[step].classList.add('active');
+
                 step++;
             }
+
         }, 1500);
 
         try {
-            // Post to n8n Webhook
-            // In a real scenario, this URL would be injected by the backend.
-            const response = await fetch(N8N_WEBHOOK_URL, {
+
+            console.log('Starting email analysis...');
+
+            const response = await fetch('/api/analyze', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'analyze' })
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'analyze'
+                })
             });
-            
-            // Wait a moment for n8n to process and save to our DB
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            
-            // Refresh our view
+
+            const data = await response.json();
+
+            console.log('Analysis response:', data);
+
+            if (!response.ok) {
+                throw new Error(
+                    data.error || 'Failed to start email analysis'
+                );
+            }
+
+            // Wait for n8n to process emails
+            await new Promise(resolve =>
+                setTimeout(resolve, 5000)
+            );
+
+            // Load newly analyzed emails
             await fetchEmails();
 
         } catch (error) {
-            console.error('Error triggering analysis:', error);
-            alert('Failed to contact n8n webhook. Make sure it is running.');
+
+            console.error('Analysis error:', error);
+
+            alert(
+                `Failed to start email analysis.\n\n${error.message}`
+            );
+
         } finally {
+
             clearInterval(stepInterval);
+
             elements.analyzeOverlay.classList.remove('active');
+
             elements.analyzeSteps.forEach(el => {
                 el.classList.remove('active', 'done');
             });
+
             elements.analyzeSteps[0].classList.add('active');
         }
     }
@@ -217,10 +249,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderEmailList(emailsToRender) {
         elements.emailList.innerHTML = '';
-        
+
         emailsToRender.forEach(email => {
             const card = document.createElement('div');
-            
+
             // Determine styling based on priority and threat
             let priClass = 'pri-low';
             if (email.priority >= 70) priClass = 'pri-high';
@@ -253,7 +285,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
             `;
-            
+
             card.addEventListener('click', () => openModal(email));
             elements.emailList.appendChild(card);
         });

@@ -26,6 +26,59 @@ app.get('/api/emails', (req, res) => {
   res.status(200).json(analyzedEmails);
 });
 
+// POST /api/analyze - Trigger n8n email analysis
+app.post('/api/analyze', async (req, res) => {
+  try {
+    const webhookUrl = process.env.N8N_WEBHOOK_URL;
+
+    if (!webhookUrl) {
+      return res.status(500).json({
+        success: false,
+        error: 'N8N_WEBHOOK_URL is not configured'
+      });
+    }
+
+    console.log('Triggering n8n workflow...');
+
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        action: 'analyze'
+      })
+    });
+
+    const responseText = await response.text();
+
+    console.log('n8n response:', response.status, responseText);
+
+    if (!response.ok) {
+      return res.status(502).json({
+        success: false,
+        error: `n8n returned ${response.status}`,
+        details: responseText
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Email analysis started',
+      n8nResponse: responseText
+    });
+
+  } catch (error) {
+    console.error('Failed to contact n8n:', error);
+
+    res.status(500).json({
+      success: false,
+      error: 'Failed to contact n8n',
+      details: error.message
+    });
+  }
+});
+
 // POST /api/emails - Add or update an email
 app.post('/api/emails', (req, res) => {
   const email = req.body;
